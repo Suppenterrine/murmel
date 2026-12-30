@@ -1,6 +1,6 @@
 # Murmel im Play Store
 
-**Stand 30.12.2026.** Vorbereitet, noch nichts hochgeladen. Der Ablauf folgt der
+**Stand 30.12.2026.** Die erste Fassung (1700002) ist von Hand hochgeladen. Der Ablauf folgt der
 Anleitung von Hearth; die Menüs heißen je nach Ansicht etwas anders.
 
 ## Was bereitliegt
@@ -37,9 +37,14 @@ auf `master` liegt. Ändert sich die Datei, läuft sie auch so einmal zur Probe.
 | `MURMEL_ANDROID_KEYSTORE_PASSWORD` | sein Passwort                                    |
 | `MURMEL_PLAY_SERVICE_ACCOUNT_JSON` | Schlüssel des Dienstkontos, nur für das Häkchen  |
 
-Das Häkchen „In den Play Store (intern)“ geht erst, wenn die erste Fassung von Hand
-hochgeladen ist und das Dienstkonto in der Play Console für Murmel das Recht
-**Release apps to testing tracks** hat. Es kann dasselbe Konto wie bei Garn sein.
+Das Häkchen „In den Play Store (intern)“ ist voreingestellt. Dafür braucht es einmalig:
+
+1. Play Console → **Users and permissions** → das Dienstkonto von Garn
+   (`garn-upload@…`) → **App permissions → Add app → Murmel**, nur **Release apps to
+   testing tracks** anhaken, speichern.
+2. Seinen JSON-Schlüssel als Secret `MURMEL_PLAY_SERVICE_ACCOUNT_JSON` hinterlegen.
+
+Vor jedem Lauf `store/texte/neu.txt` anpassen: Sie geht als Release Notes mit.
 
 Die Versionsnummer für Google enthält die Nummer des Laufs. Eine neue Fassung zum
 Testen braucht deshalb keine neue Murmel-Version.
@@ -50,6 +55,9 @@ Das veröffentlichte AAR von sherpa-onnx ist ohne Symbole. Der Lauf übersetzt d
 Bibliothek deshalb selbst; Gradle legt die Symbole getrennt ins AAB, und Google nimmt
 sie beim Hochladen mit. Für `libonnxruntime.so` gibt es keine: Sie kommt fertig und ohne
 Symbole. Ein Absturz darin zeigt weiter nur Adressen.
+
+R8 verkleinert die App; seine Zuordnung liegt ebenfalls im AAB. Was der native Teil über
+den Namen sucht, schützt `app/proguard-rules.pro`.
 
 Bei einer neuen sherpa-Fassung im Workflow `SHERPA_VERSION`, `SHERPA_COMMIT` und
 `SHERPA_AAR_SHA256` ändern, dazu `build.gradle.kts` und `verification-metadata.xml`.

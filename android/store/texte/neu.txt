@@ -1,8 +1,2 @@
-Die erste Fassung von Murmel für Android.
-
-• Schwebender Knopf: antippen, sprechen, der Text steht im Textfeld
-• Spracherkennung vollständig auf dem Gerät
-• Vier Sprachmodelle, eines schreibt live mit
-• Hell, dunkel und fünf Akzentfarben
-
-Zum Start in der App das Mikrofon erlauben, ein Modell laden und den Knopf einschalten.
+• Murmel ist kleiner geworden
+• Abstürze lassen sich besser nachvollziehen

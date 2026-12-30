@@ -56,7 +56,9 @@ android {
                 abiFilters += "arm64-v8a"
                 debugSymbolLevel = "SYMBOL_TABLE"
             }
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Zum Selbstinstallieren: der lokale Debug-Schlüssel genügt. Wer von
             // einem anderen Rechner aus aktualisieren will, braucht denselben
             // ~/.android/debug.keystore.

@@ -10,7 +10,7 @@ on:
       play:
         description: In den Play Store (intern)
         type: boolean
-        default: false
+        default: true
   push:
     paths:
       - .github/workflows/android.yml
@@ -119,6 +119,7 @@ jobs:
           grep -E "\.so|debugsymbols" <<< "$files"
           grep -q "debugsymbols/arm64-v8a/libsherpa-onnx-jni.so" <<< "$files" \
             || { echo "::error::Die Symbole zu sherpa-onnx fehlen"; exit 1; }
+          grep -q "obfuscation/proguard.map" <<< "$files" || { echo "::error::Die Zuordnung von R8 fehlt"; exit 1; }
           readelf="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
           for lib in libsherpa-onnx-jni libonnxruntime; do
             unzip -p "$aab" "base/lib/arm64-v8a/$lib.so" > "$RUNNER_TEMP/$lib.so"
@@ -140,6 +141,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Release Notes
+        if: inputs.play
+        run: |
+          mkdir -p dist/neu
+          cp android/store/texte/neu.txt dist/neu/whatsnew-de-DE
+
       # Auf den Commit von v1.1.5 festgenagelt, weil die Aktion den Zugang sieht.
       - name: In den Play Store (intern)
         if: inputs.play
@@ -150,6 +157,7 @@ jobs:
           releaseFiles: dist/${{ env.BASE }}.aab
           track: internal
           status: completed
+          whatsNewDirectory: dist/neu
 
       - name: Schlüssel entfernen
         if: always()
