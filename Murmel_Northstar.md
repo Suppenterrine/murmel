@@ -581,18 +581,22 @@ Post-Processing — ist plattformunabhängig geschrieben.
 
 Der Desktop-Weg lässt sich **nicht** direkt übertragen:
 
-| Problem                    | Warum es auf Android nicht funktioniert                                                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Globale Hotkeys**        | Gibt es nicht. Android kennt keine systemweiten Tastenkürzel für Apps.                                                                                  |
-| **Text-Injection**         | `enigo`/`xdotool`/`SendInput` existieren nicht. Text in fremde Apps zu schreiben geht **nur** über eine Input Method (IME) — also eine eigene Tastatur. |
-| **Audio-Stack**            | `cpal` unterstützt Android eingeschränkt; realistisch braucht es Oboe/AAudio über JNI.                                                                  |
-| **Modellgröße**            | Parakeet V3 (~478 MB) ist für ein Telefon grenzwertig. Moonshine Tiny/Base sind die realistischeren Kandidaten.                                         |
-| **Hintergrund-Ausführung** | Aggressives Doze/Battery-Management; ein dauerlaufender Dienst braucht eine Foreground-Notification.                                                    |
+| Problem                    | Warum es auf Android nicht funktioniert                                                                                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Globale Hotkeys**        | Gibt es nicht. Android kennt keine systemweiten Tastenkürzel für Apps.                                                                                                        |
+| **Text-Injection**         | `enigo`/`xdotool`/`SendInput` existieren nicht. Text in fremde Apps zu schreiben geht über eine eigene Tastatur (IME) oder, ab Android 13, über einen Bedienungshilfe-Dienst. |
+| **Audio-Stack**            | `cpal` unterstützt Android eingeschränkt; realistisch braucht es Oboe/AAudio über JNI.                                                                                        |
+| **Modellgröße**            | Parakeet V3 (~478 MB) ist für ein Telefon grenzwertig. Moonshine Tiny/Base sind die realistischeren Kandidaten.                                                               |
+| **Hintergrund-Ausführung** | Aggressives Doze/Battery-Management; ein dauerlaufender Dienst braucht eine Foreground-Notification.                                                                          |
 
 ### 10.3 Der wahrscheinliche Weg
 
 **Murmel Android ist keine Portierung, sondern ein eigenständiger Client:**
 
+0. **Entschieden im Dezember 2026: schwebender Knopf statt Tastatur.** Für ein
+   Diktat die Tastatur zu wechseln ist ein Umweg, den im Alltag niemand geht. Der
+   Knopf erscheint in jedem Textfeld, die gewohnte Tastatur bleibt. Die Tastatur
+   aus Punkt 1 gibt es weiterhin als Alternative.
 1. **Als Tastatur (IME), nicht als App-mit-Fenster.** Eine Mikrofontaste in der
    Tastatur ist der einzige Weg, der systemweit in jedes Textfeld schreibt — und
    nebenbei genau das UX-Modell, das WisprFlow auf dem Handy nutzt.
@@ -670,6 +674,8 @@ es genau einmal.
 - [ ] Machbarkeitsstudie: Rust-Kern über JNI auf Android
 - [x] IME-Prototyp mit Mikrofontaste ([`android/`](android/README.md)) — vorerst mit
       sherpa-onnx und Parakeet V3 statt mit dem Rust-Kern
+- [x] Schwebender Knopf über anderen Apps
+- [ ] Startseite, Modellauswahl, Einstellungen und Farben
 - [ ] Kleines On-Device-Modell (Moonshine/Whisper Tiny)
 
 ### Irgendwann, vielleicht

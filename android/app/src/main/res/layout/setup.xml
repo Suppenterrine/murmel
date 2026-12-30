@@ -40,9 +40,7 @@
             android:max="1000"
             android:visibility="gone" />
 
-        <Button android:id="@+id/step_enable" style="@style/Step" />
-
-        <Button android:id="@+id/step_select" style="@style/Step" />
+        <Button android:id="@+id/step_button" style="@style/Step" />
 
         <EditText
             android:id="@+id/try_field"

@@ -9,8 +9,7 @@
     <string name="step_model_waiting">2. Download is waiting for Wi-Fi</string>
     <string name="step_model_verifying">2. Checking speech model…</string>
     <string name="step_model_failed">2. Download failed. Tap to retry.</string>
-    <string name="step_enable">3. Enable Murmel as a keyboard</string>
-    <string name="step_select">4. Switch to Murmel</string>
+    <string name="step_button">3. Turn on the floating button: Installed apps → Murmel</string>
     <string name="done">✓  %1$s</string>
     <string name="try_here">Try it here</string>
     <string name="credits">Internet access is used only to download the model. Speech recognition: NVIDIA Parakeet TDT 0.6B v3 (CC BY 4.0), running on sherpa-onnx (Apache 2.0).</string>
@@ -31,4 +30,7 @@
     <string name="space">Space</string>
     <string name="backspace">Delete</string>
     <string name="enter">Enter</string>
+    <string name="held_button">Your dictation is ready. Tap a text field, then the button.</string>
+    <string name="floating_button_summary">Microphone button in every text field</string>
+    <string name="floating_button_description">Murmel shows a small button as soon as you tap a text field, and writes your dictation there. Murmel only learns which text field is active and what is right next to the cursor. It cannot read the screen, and nothing leaves your phone.</string>
 </resources>

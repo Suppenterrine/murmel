@@ -8,7 +8,6 @@ import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.text.InputType
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -174,17 +173,7 @@ class MurmelIme : InputMethodService() {
     private fun isSetUp() = ModelStore.isReady(this) &&
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-    private fun isPasswordField(): Boolean {
-        val type = currentInputEditorInfo?.inputType ?: return false
-        val variation = type and InputType.TYPE_MASK_VARIATION
-        return when (type and InputType.TYPE_MASK_CLASS) {
-            InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
-            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            else -> false
-        }
-    }
+    private fun isPasswordField() = isPasswordField(currentInputEditorInfo?.inputType ?: 0)
 
     private fun showLevel(level: Float) {
         if (phase != Phase.RECORDING) return

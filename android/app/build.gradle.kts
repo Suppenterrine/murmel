@@ -19,7 +19,8 @@ android {
 
     defaultConfig {
         applicationId = "com.suppenterrine.murmel"
-        minSdk = 30
+        // Ab 33 dürfen Bedienungshilfen direkt in Textfelder schreiben.
+        minSdk = 33
         targetSdk = 36
         versionName = murmelVersion
         versionCode = versionCodeOf(murmelVersion)

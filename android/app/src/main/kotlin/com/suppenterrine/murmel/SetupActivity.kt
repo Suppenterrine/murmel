@@ -1,6 +1,7 @@
 package com.suppenterrine.murmel
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,11 +12,11 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.view.WindowInsets
-import android.view.inputmethod.InputMethodManager
+import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.ProgressBar
 
-/** Vier Schritte bis zum ersten Diktat, danach nur noch ein Testfeld. */
+/** Drei Schritte bis zum ersten Diktat, danach nur noch ein Testfeld. */
 class SetupActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val refresh = object : Runnable {
@@ -41,11 +42,8 @@ class SetupActivity : Activity() {
             ModelStore.download(this)
             render()
         }
-        findViewById<View>(R.id.step_enable).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
-        }
-        findViewById<View>(R.id.step_select).setOnClickListener {
-            getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+        findViewById<View>(R.id.step_button).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
     }
 
@@ -100,14 +98,10 @@ class SetupActivity : Activity() {
             if (state is ModelStore.State.Downloading) progress = (state.fraction * 1000).toInt()
         }
 
-        val enabled = getSystemService(InputMethodManager::class.java)
-            .enabledInputMethodList.any { it.packageName == packageName }
-        step(R.id.step_enable, getString(R.string.step_enable), enabled)
-
-        val selected = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-            ?.startsWith("$packageName/") == true
-        // Der Wechsel muss auch danach möglich bleiben, etwa zurück zur alten Tastatur.
-        step(R.id.step_select, getString(R.string.step_select), selected, clickable = enabled)
+        val enabled = getSystemService(AccessibilityManager::class.java)
+            .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+            .any { it.resolveInfo.serviceInfo.packageName == packageName }
+        step(R.id.step_button, getString(R.string.step_button), enabled)
     }
 
     /** Läuft alle halbe Sekunde, deshalb nur anfassen, was sich geändert hat. */

@@ -8,8 +8,7 @@
     <string name="step_model_waiting">2. Download wartet auf WLAN</string>
     <string name="step_model_verifying">2. Sprachmodell wird geprüft …</string>
     <string name="step_model_failed">2. Download fehlgeschlagen. Tippen für neuen Versuch.</string>
-    <string name="step_enable">3. Murmel als Tastatur aktivieren</string>
-    <string name="step_select">4. Zu Murmel wechseln</string>
+    <string name="step_button">3. Schwebenden Knopf einschalten: Installierte Apps → Murmel</string>
     <string name="done">✓  %1$s</string>
     <string name="try_here">Hier ausprobieren</string>
     <string name="credits">Internet wird nur für den Modell-Download benutzt. Spracherkennung: NVIDIA Parakeet TDT 0.6B v3 (CC BY 4.0) mit sherpa-onnx (Apache 2.0).</string>
@@ -30,4 +29,7 @@
     <string name="space">Leerzeichen</string>
     <string name="backspace">Löschen</string>
     <string name="enter">Eingabe</string>
+    <string name="held_button">Dein Diktat liegt bereit. Tippe in ein Textfeld, dann auf den Knopf.</string>
+    <string name="floating_button_summary">Mikrofonknopf in jedem Textfeld</string>
+    <string name="floating_button_description">Murmel zeigt einen kleinen Knopf, sobald du in ein Textfeld tippst, und schreibt dein Diktat dort hinein. Murmel erfährt nur, welches Textfeld aktiv ist und was direkt am Cursor steht. Den Bildschirm kann es nicht lesen, und nichts verlässt dein Handy.</string>
 </resources>
