@@ -71,7 +71,7 @@ jobs:
 
       # Das veröffentlichte AAR ist ohne Symbole. Deshalb dieselbe Fassung selbst
       # übersetzen und nur die JNI-Bibliothek darin austauschen.
-      - uses: actions/cache@v5
+      - uses: actions/cache/restore@v5
         id: sherpa
         with:
           path: sherpa-onnx.aar
@@ -91,6 +91,13 @@ jobs:
           cp build-android-arm64-v8a/lib/libsherpa-onnx-jni.so swap/jni/arm64-v8a/
           cd swap && zip -q "$GITHUB_WORKSPACE/sherpa-onnx.aar" jni/arm64-v8a/libsherpa-onnx-jni.so
 
+      # Gleich sichern: Scheitert danach etwas, muss sie nicht noch einmal übersetzt werden.
+      - uses: actions/cache/save@v5
+        if: steps.sherpa.outputs.cache-hit != 'true'
+        with:
+          path: sherpa-onnx.aar
+          key: ${{ steps.sherpa.outputs.cache-primary-key }}
+
       - name: AAB bauen
         working-directory: android
         env:
@@ -100,7 +107,7 @@ jobs:
           MURMEL_SHERPA_AAR: ${{ github.workspace }}/sherpa-onnx.aar
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testReleaseUnitTest lintRelease bundleRelease
+          ./gradlew --no-daemon testDebugUnitTest lintRelease bundleRelease
 
       - name: Prüfen und benennen
         run: |
