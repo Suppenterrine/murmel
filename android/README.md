@@ -41,10 +41,10 @@ Die Fassung für den Play Store baut GitHub: [`PLAY-STORE.md`](PLAY-STORE.md).
 .\gradlew testDebugUnitTest lintRelease
 ```
 
-Sie laufen gegen die Debug-Fassung (`assembleDebug assembleDebugAndroidTest`, beide
+Die Gerätetests laufen gegen die Debug-Fassung (`assembleDebug assembleDebugAndroidTest`, beide
 installieren): Aus der Release-Fassung entfernt R8, was die Tests brauchen.
 
-Die Gerätetests bedienen Knopf und Tastatur und spielen statt des Mikrofons eine
+Sie bedienen Knopf und Tastatur und spielen statt des Mikrofons eine
 Aufnahme ein. Vorher in der App mindestens ein Modell laden und die
 Aufnahme „Alles hat ein Ende, nur die Wurst hat zwei“ ablegen, umgerechnet aus
 `test_wavs/de.wav` im Hugging-Face-Repo des Parakeet-Modells:
