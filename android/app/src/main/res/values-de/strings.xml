@@ -93,4 +93,8 @@
     <string name="accent_plum">Pflaume</string>
     <string name="credits">Murmel %1$s · Internet wird nur für den Modell-Download benutzt. Spracherkennung mit sherpa-onnx (Apache 2.0), Schrift Fraunces (OFL 1.1).</string>
     <string name="language_hint">Fest eingestellt ist zuverlässiger, vor allem beim ersten Wort.</string>
+    <string name="consent_title">Murmel und die Bedienungshilfen</string>
+    <string name="consent_text">Murmel nutzt die Schnittstelle für Bedienungshilfen (AccessibilityService API), um den schwebenden Knopf über anderen Apps zu zeigen und dein Diktat ins aktive Textfeld zu schreiben.\n\nDafür erfährt Murmel, welches Textfeld in welcher App gerade aktiv ist, und liest den Text direkt am Cursor, um Leerzeichen richtig zu setzen und Live-Text zu berichtigen. Den übrigen Bildschirm kann Murmel nicht lesen.\n\nNichts davon wird an uns oder andere übertragen oder dauerhaft gespeichert. Du kannst den Knopf in den Android-Einstellungen jederzeit wieder abschalten.</string>
+    <string name="consent_yes">Einverstanden</string>
+    <string name="consent_no">Nicht jetzt</string>
 </resources>

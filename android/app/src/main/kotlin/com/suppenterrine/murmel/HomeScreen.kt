@@ -16,12 +16,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,6 +109,8 @@ private fun Ready(model: SpeechModel, openModels: () -> Unit) = Panel(Modifier.c
 private fun Setup(state: AppState, actions: Actions) = Panel {
     val model = SpeechModel.default
     val download = state.models[model.id] ?: ModelStore.State.Missing
+    var asking by rememberSaveable { mutableStateOf(false) }
+    if (asking) ButtonConsent({ asking = false }, actions::enableButton)
     Text(stringResource(R.string.setup), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
     Step(state.microphone, stringResource(R.string.step_mic), stringResource(R.string.step_mic_do), actions::allowMicrophone)
     Step(
@@ -118,7 +122,7 @@ private fun Setup(state: AppState, actions: Actions) = Panel {
         },
     )
     if (state.active == null) DownloadStatus(download)
-    Step(state.button, stringResource(R.string.step_button), stringResource(R.string.step_button_do), actions::enableButton)
+    Step(state.button, stringResource(R.string.step_button), stringResource(R.string.step_button_do), { asking = true })
     if (!state.button) {
         Text(
             stringResource(R.string.step_button_hint),
@@ -127,6 +131,19 @@ private fun Setup(state: AppState, actions: Actions) = Panel {
         )
     }
 }
+
+/**
+ * Google Play verlangt diese Aufklärung samt Zustimmung, bevor eine App zu den
+ * Bedienungshilfen schickt. Danebentippen gilt deshalb nicht als Zustimmung.
+ */
+@Composable
+private fun ButtonConsent(close: () -> Unit, agree: () -> Unit) = AlertDialog(
+    onDismissRequest = close,
+    title = { Text(stringResource(R.string.consent_title)) },
+    text = { Text(stringResource(R.string.consent_text), Modifier.verticalScroll(rememberScrollState())) },
+    confirmButton = { TextButton({ close(); agree() }) { Text(stringResource(R.string.consent_yes)) } },
+    dismissButton = { TextButton(close) { Text(stringResource(R.string.consent_no)) } },
+)
 
 @Composable
 private fun Step(done: Boolean, label: String, action: String, onClick: (() -> Unit)?) = Row(

@@ -94,4 +94,8 @@
     <string name="accent_plum">Plum</string>
     <string name="credits">Murmel %1$s · Internet access is used only to download models. Speech recognition by sherpa-onnx (Apache 2.0), Fraunces typeface (OFL 1.1).</string>
     <string name="language_hint">A fixed language is more reliable, especially for the first word.</string>
+    <string name="consent_title">Murmel and accessibility</string>
+    <string name="consent_text">Murmel uses the AccessibilityService API to show the floating button over other apps and to write your dictation into the active text field.\n\nFor this, Murmel learns which text field in which app is active and reads the text right at the cursor, to place spaces correctly and to correct live text. Murmel cannot read the rest of the screen.\n\nNone of this is sent to us or anyone else, or stored permanently. You can turn the button off in the Android settings at any time.</string>
+    <string name="consent_yes">Agree</string>
+    <string name="consent_no">Not now</string>
 </resources>

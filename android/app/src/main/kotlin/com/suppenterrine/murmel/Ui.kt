@@ -3,11 +3,14 @@ package com.suppenterrine.murmel
 import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -111,10 +115,15 @@ fun MurmelApp(state: AppState, settings: Settings, change: (Settings) -> Unit, a
             }
         },
     ) { padding ->
-        when (Page.entries[page]) {
-            Page.HOME -> HomeScreen(state, actions, padding) { page = Page.MODELS.ordinal }
-            Page.MODELS -> ModelsScreen(state, settings, change, actions, padding)
-            Page.SETTINGS -> SettingsScreen(state, settings, change, padding)
+        // Auf Tablets bleiben die Zeilen lesbar kurz.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = 640.dp)) {
+                when (Page.entries[page]) {
+                    Page.HOME -> HomeScreen(state, actions, padding) { page = Page.MODELS.ordinal }
+                    Page.MODELS -> ModelsScreen(state, settings, change, actions, padding)
+                    Page.SETTINGS -> SettingsScreen(state, settings, change, padding)
+                }
+            }
         }
     }
 }
