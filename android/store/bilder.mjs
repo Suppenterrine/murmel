@@ -15,9 +15,10 @@ const SCREENS = [
   ["farben", "Hell, dunkel und fünf Farben", true],
 ];
 const DEVICES = [
-  ["phone", 1080, 1920, "hoch", "phone"],
-  ["tablet7", 1080, 1920, "hoch", "tablet"],
-  ["tablet10", 1920, 1080, "quer", "tablet"],
+  // Zuletzt: Höhe der Statusleiste in Prozent der Bildbreite, sie wird abgeschnitten.
+  ["phone", 1080, 1920, "hoch", "phone", 8.9],
+  ["tablet7", 1080, 1920, "hoch", "tablet", 6],
+  ["tablet10", 1920, 1080, "quer", "tablet", 2.6],
 ];
 
 // Edge ist auf jedem Windows da, Playwrights eigener Browser nicht.
@@ -40,7 +41,7 @@ await shoot("grafik-1024x500", 1024, 500, {
   titel: "Murmel",
   text: "Sprechen statt tippen",
 });
-for (const [device, width, height, art, geraet] of raw ? DEVICES : []) {
+for (const [device, width, height, art, geraet, oben] of raw ? DEVICES : []) {
   for (const [i, [screen, titel, hell]] of SCREENS.entries()) {
     const file = resolve(raw, `${device}-${screen}.png`);
     if (!existsSync(file)) throw new Error(`Rohbild fehlt: ${file}`);
@@ -49,6 +50,7 @@ for (const [device, width, height, art, geraet] of raw ? DEVICES : []) {
       titel: device === "phone" ? titel : titel.replace("Handy", "Gerät"),
       bild: pathToFileURL(file).href,
       geraet,
+      oben,
       ...(hell && { hell }),
     });
   }

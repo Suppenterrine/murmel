@@ -57,7 +57,7 @@
       translate: -50%;
     }
     .hoch .phone {
-      width: 78%;
+      width: 66%;
       border-width: 14px;
       border-radius: 72px;
     }
@@ -81,7 +81,7 @@
       top: 17%;
       left: 50%;
       translate: -50%;
-      width: 80%;
+      width: 76%;
       border-width: 18px;
       border-radius: 40px;
     }
@@ -158,7 +158,7 @@
   </template>
   <body></body>
   <script>
-    const { art, titel, text, bild, geraet, hell } = Object.fromEntries(
+    const { art, titel, text, bild, geraet, hell, oben } = Object.fromEntries(
       new URLSearchParams(location.search),
     );
     document.body.className = `${art} ${hell ? "hell" : ""}`;
@@ -168,6 +168,6 @@
         ? murmel
         : art === "grafik"
           ? `${murmel}<div><h1>${titel}</h1><p>${text}</p></div>`
-          : `<h1><span>${titel}</span></h1><div class="rahmen ${geraet}"><img src="${bild}"></div>`;
+          : `<h1><span>${titel}</span></h1><div class="rahmen ${geraet}"><img src="${bild}" style="margin-top: ${-oben}%"></div>`;
   </script>
 </html>

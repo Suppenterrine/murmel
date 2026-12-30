@@ -101,7 +101,7 @@ adb shell am instrument -w -e class com.suppenterrine.murmel.StoreScreens -e sto
 adb shell wm size reset && adb shell wm density reset
 ```
 
-`phone` läuft ohne Änderung, `tablet10` mit `1920x1200` und `240`. Danach den Ordner
+`phone` läuft ohne Änderung, `tablet10` mit `1920x1200` und `320`. Danach den Ordner
 `Android/data/com.suppenterrine.murmel/files/store` holen und zusammensetzen:
 
 ```sh

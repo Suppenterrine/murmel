@@ -4,6 +4,7 @@
         <activity
             android:name="com.suppenterrine.murmel.DemoChat"
             android:exported="true"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustNothing"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     </application>
 </manifest>
