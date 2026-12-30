@@ -78,8 +78,8 @@
     <string name="small">Klein</string>
     <string name="medium">Mittel</string>
     <string name="large">Groß</string>
-    <string name="button_color">In Akzentfarbe</string>
-    <string name="button_color_hint">Sonst wird er nur bei der Aufnahme farbig.</string>
+    <string name="button_color">Band in Akzentfarbe</string>
+    <string name="button_color_hint">Sonst wird es nur bei der Aufnahme farbig.</string>
     <string name="vibrate">Beim Antippen vibrieren</string>
     <string name="theme">Design</string>
     <string name="theme_system">Wie das System</string>

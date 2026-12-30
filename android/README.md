@@ -70,6 +70,7 @@ danach und nimmt das Modell mit.
 | Datei                                    | Aufgabe                                                        |
 | ---------------------------------------- | -------------------------------------------------------------- |
 | `FloatingButton.kt`                      | Schwebender Knopf, Einfügen in fremde Apps                     |
+| `MarbleDrawable.kt`                      | Die Murmel mit beweglichem Band                                |
 | `SpeechModel.kt`                         | Die wählbaren Modelle mit Quellen und Prüfsummen               |
 | `Settings.kt`                            | Alle Einstellungen                                             |
 | `MainActivity.kt`, `Ui.kt`, `*Screen.kt` | App mit Startseite, Modellen, Einstellungen (Compose)          |

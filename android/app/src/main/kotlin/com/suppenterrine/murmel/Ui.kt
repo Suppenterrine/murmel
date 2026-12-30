@@ -1,6 +1,6 @@
 package com.suppenterrine.murmel
 
-import androidx.compose.foundation.Canvas
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
@@ -25,12 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 
 interface Actions {
     fun allowMicrophone()
@@ -141,51 +137,17 @@ fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> 
     content = content,
 )
 
-/** Das Bildzeichen, nachgezeichnet aus src/components/icons/MurmelHand.tsx. */
+/** Das Logo. Antippen lässt das Band einmal um die Murmel laufen. */
 @Composable
-fun Marble(size: Dp) = Canvas(Modifier.size(size)) {
-    scale(this.size.width / 128f, pivot = Offset.Zero) {
-        val ink = Color(0xFF141410)
-        val center = Offset(64f, 64f)
-        drawCircle(
-            Brush.radialGradient(
-                0f to Color.White,
-                0.42f to Color(0xFFFAF8F3),
-                0.78f to Color(0xFFDDD7C8),
-                1f to Color(0xFFB9B1A0),
-                center = Offset(47f, 41f),
-                radius = 81f,
-            ),
-            52f,
-            center,
-        )
-        drawPath(
-            Path().apply {
-                moveTo(100.8f, 27.2f)
-                cubicTo(58f, 34f, 62f, 87f, 27.2f, 100.8f)
-                cubicTo(70f, 94f, 66f, 41f, 100.8f, 27.2f)
-                close()
-            },
-            ink,
-        )
-        drawOval(
-            Brush.radialGradient(
-                listOf(Color.White.copy(alpha = 0.95f), Color.Transparent),
-                center = Offset(44f, 40f),
-                radius = 17f,
-            ),
-            Offset(25f, 27f),
-            Size(38f, 26f),
-        )
-        drawCircle(
-            Brush.radialGradient(
-                0.82f to Color.Transparent,
-                1f to ink.copy(alpha = 0.3f),
-                center = center,
-                radius = 52f,
-            ),
-            52f,
-            center,
-        )
-    }
-}
+fun Marble(size: Dp) = AndroidView(
+    factory = { context ->
+        val marble = MarbleDrawable()
+        View(context).apply {
+            background = marble
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            setOnClickListener { marble.spin() }
+            marble.spin()
+        }
+    },
+    modifier = Modifier.size(size),
+)

@@ -69,6 +69,7 @@ class FloatingButton : AccessibilityService() {
     }
 
     private var root: View? = null
+    private var marble = MarbleDrawable()
     private val position = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -246,9 +247,10 @@ class FloatingButton : AccessibilityService() {
 
     private fun showLevel(level: Float) {
         if (phase != Phase.RECORDING) return
-        val scale = 1f + (level * 4f).coerceAtMost(0.3f)
+        marble.level = level * 8f
+        val scale = 1f + (level * 3f).coerceAtMost(0.25f)
         root?.findViewById<View>(R.id.floating_level)
-            ?.animate()?.scaleX(scale)?.scaleY(scale)?.setDuration(60)?.start()
+            ?.animate()?.scaleX(scale)?.scaleY(scale)?.setDuration(220)?.start()
     }
 
     private fun render() {
@@ -261,18 +263,17 @@ class FloatingButton : AccessibilityService() {
         val view = root ?: attach()
         val recording = phase == Phase.RECORDING
         view.keepScreenOn = recording
+        val waiting = phase == Phase.IDLE && held != null
         val accent = ColorStateList.valueOf(settings.accent.color(this))
+        marble.listening = recording
+        // Ist der Text schneller fertig als die Runde, läuft sie trotzdem zu Ende.
+        marble.working = phase == Phase.TRANSCRIBING
+        marble.bandVisible = !waiting
+        marble.bandColor =
+            if (phase != Phase.IDLE || settings.colorfulButton) settings.accent.light
+            else getColor(R.color.marble_band)
         view.findViewById<ImageButton>(R.id.floating_mic).apply {
-            backgroundTintList =
-                accent.takeIf { recording || held != null || settings.colorfulButton }
-            alpha = if (phase == Phase.TRANSCRIBING) 0.5f else 1f
-            setImageResource(
-                when {
-                    recording -> R.drawable.ic_stop
-                    held != null -> R.drawable.ic_insert
-                    else -> R.drawable.ic_mic
-                },
-            )
+            setImageResource(if (waiting) R.drawable.ic_insert else 0)
             contentDescription = getString(
                 when {
                     recording -> R.string.stop_dictation
@@ -296,6 +297,8 @@ class FloatingButton : AccessibilityService() {
         val themed = android.view.ContextThemeWrapper(this, R.style.Theme_Murmel)
         val view = LayoutInflater.from(themed).inflate(R.layout.floating_button, null)
         val button = view.findViewById<View>(R.id.floating_mic)
+        marble = MarbleDrawable(getColor(R.color.marble_band))
+        button.background = marble
         button.setOnClickListener {
             if (settings.vibrate) it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             onTap()
@@ -308,7 +311,7 @@ class FloatingButton : AccessibilityService() {
         (button.parent as View).let {
             it.layoutParams = it.layoutParams.apply { width = size * 4 / 3; height = size * 4 / 3 }
         }
-        button.setPadding(size / 5, size / 5, size / 5, size / 5)
+        button.setPadding(size / 4, size / 4, size / 4, size / 4)
         view.findViewById<View>(R.id.floating_cancel).setOnClickListener { discard() }
         view.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val screen = windows.currentWindowMetrics.bounds

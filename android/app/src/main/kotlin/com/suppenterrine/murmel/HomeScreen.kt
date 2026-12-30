@@ -54,7 +54,7 @@ fun HomeScreen(state: AppState, actions: Actions, padding: PaddingValues, openMo
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(28.dp))
-        Marble(112.dp)
+        Marble(91.dp)
         Spacer(Modifier.height(16.dp))
         Text(
             stringResource(R.string.home_headline),

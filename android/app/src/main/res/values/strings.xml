@@ -79,7 +79,7 @@
     <string name="small">Small</string>
     <string name="medium">Medium</string>
     <string name="large">Large</string>
-    <string name="button_color">Use accent colour</string>
+    <string name="button_color">Band in accent colour</string>
     <string name="button_color_hint">Otherwise it is only coloured while recording.</string>
     <string name="vibrate">Vibrate on tap</string>
     <string name="theme">Theme</string>
