@@ -668,7 +668,8 @@ es genau einmal.
 ### Phase 4: Android
 
 - [ ] Machbarkeitsstudie: Rust-Kern über JNI auf Android
-- [ ] IME-Prototyp mit Mikrofontaste
+- [x] IME-Prototyp mit Mikrofontaste ([`android/`](android/README.md)) — vorerst mit
+      sherpa-onnx und Parakeet V3 statt mit dem Rust-Kern
 - [ ] Kleines On-Device-Modell (Moonshine/Whisper Tiny)
 
 ### Irgendwann, vielleicht

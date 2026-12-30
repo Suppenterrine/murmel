@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dieselben Töne wie src/styles/theme.css. -->
+<resources>
+    <color name="background">#F0EDE6</color>
+    <color name="key">#FAF8F3</color>
+    <color name="text">#141410</color>
+    <color name="text_dim">#68665F</color>
+    <color name="accent">#C45C4A</color>
+    <color name="on_text">#F0EDE6</color>
+    <color name="icon_background">#1A1915</color>
+</resources>

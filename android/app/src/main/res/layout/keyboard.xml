@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:maxLines="2"
+        android:minHeight="40dp"
+        android:padding="6dp"
+        android:textColor="@color/text_dim"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/cancel"
+            style="@style/SideKey"
+            android:text="@string/cancel" />
+
+        <FrameLayout
+            android:layout_width="132dp"
+            android:layout_height="match_parent">
+
+            <!-- Pegelring: wächst mit der Lautstärke. -->
+            <View
+                android:id="@+id/level"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_gravity="center"
+                android:alpha="0.3"
+                android:background="@drawable/mic_button"
+                android:visibility="invisible" />
+
+            <ImageButton
+                android:id="@+id/mic"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_gravity="center"
+                android:background="@drawable/mic_button"
+                android:contentDescription="@string/start_dictation"
+                android:src="@drawable/ic_mic"
+                android:tint="@color/on_text" />
+        </FrameLayout>
+
+        <Button
+            android:id="@+id/insert_last"
+            style="@style/SideKey"
+            android:text="@string/insert_last" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/switch_keyboard"
+            style="@style/Key"
+            android:contentDescription="@string/switch_keyboard"
+            android:src="@drawable/ic_keyboard" />
+
+        <ImageButton
+            android:id="@+id/space"
+            style="@style/Key"
+            android:layout_weight="3"
+            android:contentDescription="@string/space"
+            android:src="@drawable/ic_space" />
+
+        <ImageButton
+            android:id="@+id/backspace"
+            style="@style/Key"
+            android:contentDescription="@string/backspace"
+            android:src="@drawable/ic_backspace" />
+
+        <ImageButton
+            android:id="@+id/enter"
+            style="@style/Key"
+            android:contentDescription="@string/enter"
+            android:src="@drawable/ic_enter" />
+    </LinearLayout>
+</LinearLayout>

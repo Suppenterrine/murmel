@@ -12,6 +12,11 @@ target
 src-tauri/target
 src-tauri/gen
 
+# Android
+android/build
+android/app/build
+android/.gradle
+
 # Generated files
 src/bindings.ts
 src-tauri/src/catalog/catalog.json

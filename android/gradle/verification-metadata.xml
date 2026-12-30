@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Geprüft wird gezielt das native AAR von GitHub: Es enthält Binärcode, und
+     ein Release-Asset lässt sich nachträglich austauschen. -->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification">
+   <configuration>
+      <verify-metadata>false</verify-metadata>
+      <verify-signatures>false</verify-signatures>
+      <trusted-artifacts>
+         <trust group="^(?!k2fsa$).*$" regex="true"/>
+      </trusted-artifacts>
+   </configuration>
+   <components>
+      <component group="k2fsa" name="sherpa-onnx" version="2.0.4">
+         <artifact name="sherpa-onnx-2.0.4.aar">
+            <sha256 value="1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc" origin="GitHub Release v2.0.4"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>

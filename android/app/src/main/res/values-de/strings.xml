@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="subtype_label">Spracheingabe</string>
+    <string name="tagline">Diktieren, das auf deinem Handy bleibt.</string>
+    <string name="step_mic">1. Mikrofon erlauben</string>
+    <string name="step_model">2. Sprachmodell laden (670 MB, nur im WLAN)</string>
+    <string name="step_model_running">2. Sprachmodell wird geladen: %1$d %%</string>
+    <string name="step_model_waiting">2. Download wartet auf WLAN</string>
+    <string name="step_model_verifying">2. Sprachmodell wird geprüft …</string>
+    <string name="step_model_failed">2. Download fehlgeschlagen. Tippen für neuen Versuch.</string>
+    <string name="step_enable">3. Murmel als Tastatur aktivieren</string>
+    <string name="step_select">4. Zu Murmel wechseln</string>
+    <string name="done">✓  %1$s</string>
+    <string name="try_here">Hier ausprobieren</string>
+    <string name="credits">Internet wird nur für den Modell-Download benutzt. Spracherkennung: NVIDIA Parakeet TDT 0.6B v3 (CC BY 4.0) mit sherpa-onnx (Apache 2.0).</string>
+    <string name="idle">Tippen und sprechen</string>
+    <string name="recording">Ich höre zu … %1$s</string>
+    <string name="transcribing">Wird umgewandelt …</string>
+    <string name="nothing_heard">Nichts erkannt</string>
+    <string name="held">Dein Diktat liegt bereit. Tippe auf „Letztes einfügen“.</string>
+    <string name="setup_needed">Murmel ist noch nicht eingerichtet. Tippe aufs Mikrofon.</string>
+    <string name="password_field">In Passwortfeldern wird nicht diktiert</string>
+    <string name="mic_failed">Mikrofon nicht verfügbar</string>
+    <string name="engine_failed">Umwandlung fehlgeschlagen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="insert_last">Letztes einfügen</string>
+    <string name="start_dictation">Diktat starten</string>
+    <string name="stop_dictation">Beenden und einfügen</string>
+    <string name="switch_keyboard">Tastatur wechseln</string>
+    <string name="space">Leerzeichen</string>
+    <string name="backspace">Löschen</string>
+    <string name="enter">Eingabe</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Murmel</string>
+    <string name="subtype_label">Voice input</string>
+    <string name="tagline">Dictation that stays on your phone.</string>
+    <string name="step_mic">1. Allow microphone</string>
+    <string name="step_model">2. Download speech model (670 MB, Wi-Fi only)</string>
+    <string name="step_model_running">2. Downloading speech model: %1$d %%</string>
+    <string name="step_model_waiting">2. Download is waiting for Wi-Fi</string>
+    <string name="step_model_verifying">2. Checking speech model…</string>
+    <string name="step_model_failed">2. Download failed. Tap to retry.</string>
+    <string name="step_enable">3. Enable Murmel as a keyboard</string>
+    <string name="step_select">4. Switch to Murmel</string>
+    <string name="done">✓  %1$s</string>
+    <string name="try_here">Try it here</string>
+    <string name="credits">Internet access is used only to download the model. Speech recognition: NVIDIA Parakeet TDT 0.6B v3 (CC BY 4.0), running on sherpa-onnx (Apache 2.0).</string>
+    <string name="idle">Tap and speak</string>
+    <string name="recording">Listening… %1$s</string>
+    <string name="transcribing">Transcribing…</string>
+    <string name="nothing_heard">Nothing recognised</string>
+    <string name="held">Your dictation is ready. Tap “Insert last”.</string>
+    <string name="setup_needed">Murmel isn’t set up yet. Tap the microphone.</string>
+    <string name="password_field">Dictation is off in password fields</string>
+    <string name="mic_failed">Microphone unavailable</string>
+    <string name="engine_failed">Transcription failed</string>
+    <string name="cancel">Cancel</string>
+    <string name="insert_last">Insert last</string>
+    <string name="start_dictation">Start dictation</string>
+    <string name="stop_dictation">Stop and insert</string>
+    <string name="switch_keyboard">Switch keyboard</string>
+    <string name="space">Space</string>
+    <string name="backspace">Delete</string>
+    <string name="enter">Enter</string>
+</resources>

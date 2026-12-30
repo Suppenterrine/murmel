@@ -48,6 +48,8 @@ nicht mit umbenannt werden:
 - **ggml / transcribe.cpp** — Inferenz-Backend
 - **Silero VAD** — Voice Activity Detection
 - **Parakeet** (NVIDIA NeMo) — CPU-optimiertes STT-Modell
+- **sherpa-onnx** (k2-fsa, Apache 2.0) und **ONNX Runtime** (Microsoft, MIT) —
+  Inferenz im Android-Client
 - **Tauri** — Application-Framework
 
 Die jeweiligen Lizenzen gelten unverändert fort.
