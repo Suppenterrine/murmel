@@ -1,0 +1,27 @@
+Tippen ist langsam, und Diktieren schickt deine Stimme oft auf fremde Server. Murmel macht es anders: Du tippst auf eine kleine Murmel, sprichst, und der Text steht im Textfeld. Erkannt wird alles direkt auf deinem Handy.
+
+EIN KNOPF, WO DU SCHREIBST
+Sobald du in ein Textfeld tippst, erscheint die Murmel am Rand. Antippen, sprechen, noch einmal antippen: Der Text steht am Cursor. Deine gewohnte Tastatur bleibt, wie sie ist. Den Knopf kannst du verschieben, und in Passwortfeldern bleibt er weg.
+
+DEINE STIMME BLEIBT BEI DIR
+Die Spracherkennung läuft vollständig auf dem Gerät. Kein Konto, keine Werbung, kein Abo. Ist das Sprachmodell einmal geladen, funktioniert Murmel auch im Flugmodus.
+
+MITLESEN, WÄHREND DU SPRICHST
+Mit dem Live-Modell erscheint der Text schon beim Sprechen im Feld.
+
+VIER MODELLE ZUR WAHL
+• Parakeet V3: schnell und genau, 25 europäische Sprachen
+• Nemotron 3.5: schreibt live mit
+• Canary 180M Flash: klein und flott, für Deutsch, Englisch, Spanisch und Französisch
+• Whisper Turbo: 99 Sprachen, dafür langsamer
+
+SO, WIE DU ES MAGST
+Hell oder dunkel, fünf Akzentfarben, drei Knopfgrößen. Während du sprichst, schlägt das Band der Murmel Wellen.
+
+WARUM MURMEL DIE BEDIENUNGSHILFEN BRAUCHT
+Android erlaubt nur Diensten der Bedienungshilfen (AccessibilityService API), über anderen Apps in ein Textfeld zu schreiben. Murmel nutzt sie nur dafür: um den Knopf zu zeigen und dein Diktat einzufügen. Es erfährt, welches Textfeld aktiv ist, und liest den Text direkt am Cursor. Den übrigen Bildschirm kann es nicht lesen, und nichts davon verlässt dein Gerät. Du entscheidest beim Einrichten selbst, ob du das erlaubst.
+
+GUT ZU WISSEN
+Murmel braucht Android 13 und ein Gerät mit 64-Bit-ARM-Prozessor. Vor dem ersten Diktat lädst du ein Sprachmodell, je nach Wahl zwischen 207 MB und gut 1 GB. Auf älteren Geräten dauert die Umwandlung länger. Spracherkennung macht Fehler, lies Wichtiges also noch einmal durch.
+
+Murmel ist quelloffen und baut auf der freien Desktop-App Handy auf.

@@ -33,6 +33,8 @@ Updates über eine bestehende Installation gehen nur mit demselben Schlüssel.
 
 Die Version kommt aus `src-tauri/Cargo.toml`.
 
+Die Fassung für den Play Store baut GitHub: [`PLAY-STORE.md`](PLAY-STORE.md).
+
 ## Prüfen
 
 ```powershell

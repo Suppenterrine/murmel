@@ -1,0 +1,173 @@
+<!doctype html>
+<!-- Vorlage für alle Store-Bilder. bilder.mjs öffnet sie je Bild mit anderen Werten. -->
+<html lang="de">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: Fraunces;
+      src: url(../app/src/main/res/font/fraunces.ttf);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      font-family: Fraunces, serif;
+      background: #1a1915;
+      color: #f0ede6;
+    }
+    body.hell {
+      background: #e6e1d6;
+      color: #141410;
+    }
+    h1 {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+    .rahmen {
+      overflow: hidden;
+      background: #000;
+      border: solid #35332c;
+      box-shadow: 0 30px 90px #0006;
+    }
+    .rahmen img {
+      display: block;
+      width: 100%;
+    }
+
+    .hoch h1 {
+      position: absolute;
+      inset: 0 7% auto;
+      height: 21%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 88px;
+    }
+    .hoch .rahmen {
+      position: absolute;
+      top: 21%;
+      left: 50%;
+      translate: -50%;
+    }
+    .hoch .phone {
+      width: 78%;
+      border-width: 14px;
+      border-radius: 72px;
+    }
+    .hoch .tablet {
+      width: 88%;
+      border-width: 20px;
+      border-radius: 48px;
+    }
+
+    .quer h1 {
+      position: absolute;
+      inset: 0 5% auto;
+      height: 17%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 76px;
+    }
+    .quer .rahmen {
+      position: absolute;
+      top: 17%;
+      left: 50%;
+      translate: -50%;
+      width: 80%;
+      border-width: 18px;
+      border-radius: 40px;
+    }
+
+    .symbol svg {
+      position: absolute;
+      inset: 12%;
+    }
+    .grafik svg {
+      position: absolute;
+      left: 70px;
+      top: 60px;
+      width: 380px;
+    }
+    .grafik div {
+      position: absolute;
+      left: 500px;
+      top: 50%;
+      translate: 0 -50%;
+    }
+    .grafik h1 {
+      font-size: 104px;
+    }
+    .grafik p {
+      font-size: 41px;
+      margin-top: 14px;
+      color: #d4705a;
+    }
+  </style>
+  <template id="murmel">
+    <svg viewBox="10 10 108 108">
+      <defs>
+        <radialGradient
+          id="k"
+          gradientUnits="userSpaceOnUse"
+          cx="47"
+          cy="41"
+          r="81"
+        >
+          <stop offset="0" stop-color="#fff" />
+          <stop offset=".42" stop-color="#faf8f3" />
+          <stop offset=".78" stop-color="#ddd7c8" />
+          <stop offset="1" stop-color="#b9b1a0" />
+        </radialGradient>
+        <radialGradient
+          id="g"
+          gradientUnits="userSpaceOnUse"
+          cx="44"
+          cy="40"
+          r="17"
+        >
+          <stop offset="0" stop-color="#fff" stop-opacity=".95" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient
+          id="r"
+          gradientUnits="userSpaceOnUse"
+          cx="64"
+          cy="64"
+          r="52"
+        >
+          <stop offset=".82" stop-color="#141410" stop-opacity="0" />
+          <stop offset="1" stop-color="#141410" stop-opacity=".3" />
+        </radialGradient>
+      </defs>
+      <circle cx="64" cy="64" r="52" fill="url(#k)" />
+      <path
+        d="M100.8 27.2C58 34 62 87 27.2 100.8 70 94 66 41 100.8 27.2Z"
+        fill="#141410"
+      />
+      <ellipse cx="44" cy="40" rx="19" ry="13" fill="url(#g)" />
+      <circle cx="64" cy="64" r="52" fill="url(#r)" />
+    </svg>
+  </template>
+  <body></body>
+  <script>
+    const { art, titel, text, bild, geraet, hell } = Object.fromEntries(
+      new URLSearchParams(location.search),
+    );
+    document.body.className = `${art} ${hell ? "hell" : ""}`;
+    const murmel = document.querySelector("#murmel").innerHTML;
+    document.body.innerHTML =
+      art === "symbol"
+        ? murmel
+        : art === "grafik"
+          ? `${murmel}<div><h1>${titel}</h1><p>${text}</p></div>`
+          : `<h1><span>${titel}</span></h1><div class="rahmen ${geraet}"><img src="${bild}"></div>`;
+  </script>
+</html>
