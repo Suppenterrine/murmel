@@ -11,27 +11,14 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * Lädt das Sprachmodell über den DownloadManager des Systems: Der läuft weiter,
+ * Lädt Sprachmodelle über den DownloadManager des Systems: Der läuft weiter,
  * wenn Murmel geschlossen wird, und setzt nach Verbindungsabbrüchen fort.
  *
  * Eine Datei gilt erst als vorhanden, wenn ihre Prüfsumme stimmt. Bis dahin
- * heißt sie `*.part`.
+ * heißt sie `*.part`. Alle Funktionen laufen auf dem Hauptthread, außer
+ * [isReady], [file] und [active].
  */
 object ModelStore {
-    class Part(val name: String, val size: Long, val sha256: String)
-
-    // Auf einen Commit festgenagelt, damit die Prüfsummen dauerhaft passen.
-    private const val BASE_URL =
-        "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/" +
-            "resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/"
-
-    val parts = listOf(
-        Part("encoder.int8.onnx", 653_312_901, "75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f"),
-        Part("decoder.int8.onnx", 11_845_274, "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5"),
-        Part("joiner.int8.onnx", 6_355_277, "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98"),
-        Part("tokens.txt", 93_939, "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"),
-    )
-
     sealed interface State {
         data object Missing : State
         data class Downloading(val fraction: Float) : State
@@ -42,49 +29,79 @@ object ModelStore {
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private var verifying = false
-    private var failed = false
+    private val verifying = mutableSetOf<String>()
+    private val failed = mutableSetOf<String>()
 
-    fun file(context: Context, name: String) = File(directory(context), name)
+    fun file(context: Context, model: SpeechModel, name: String) = File(directory(context, model), name)
 
-    private fun partial(context: Context, name: String) = file(context, "$name.part")
+    private fun partial(context: Context, model: SpeechModel, name: String) =
+        file(context, model, "$name.part")
 
-    private fun directory(context: Context) =
-        File(checkNotNull(context.getExternalFilesDir(null)) { "Kein Speicher" }, "parakeet-v3")
+    private fun directory(context: Context, model: SpeechModel) =
+        File(checkNotNull(context.getExternalFilesDir(null)) { "Kein Speicher" }, model.id)
 
-    fun isReady(context: Context) = parts.all { file(context, it.name).length() == it.size }
+    private fun missing(context: Context, model: SpeechModel) =
+        model.parts.filter { file(context, model, it.name).length() != it.size }
+
+    fun isReady(context: Context, model: SpeechModel) = missing(context, model).isEmpty()
+
+    /** Das gewählte Modell, ersatzweise irgendein geladenes. Null: noch keins da. */
+    fun active(context: Context): SpeechModel? {
+        val chosen = Settings.load(context).model
+        return SpeechModel.all.sortedByDescending { it.id == chosen }
+            .firstOrNull { isReady(context, it) }
+    }
+
+    fun freeBytes(context: Context): Long =
+        context.getExternalFilesDir(null)?.usableSpace ?: 0
 
     /** Startet, was noch fehlt. Bereits geprüfte Dateien werden nicht erneut geladen. */
-    fun download(context: Context) {
-        failed = false
+    fun download(context: Context, model: SpeechModel) {
+        failed -= model.id
         val manager = context.getSystemService(DownloadManager::class.java)
-        directory(context).mkdirs()
+        directory(context, model).mkdirs()
         val edit = prefs(context).edit()
-        for (part in parts) {
-            if (file(context, part.name).length() == part.size) continue
-            prefs(context).getLong(part.name, -1).takeIf { it >= 0 }?.let { manager.remove(it) }
-            partial(context, part.name).delete()
-            val request = DownloadManager.Request(Uri.parse(BASE_URL + part.name))
-                .setTitle("Murmel: ${part.name}")
+        for (part in missing(context, model)) {
+            forget(context, model, part, manager)
+            val request = DownloadManager.Request(Uri.parse(model.baseUrl + part.name))
+                .setTitle("Murmel: ${model.name}")
                 .setAllowedOverMetered(false)
                 .setAllowedOverRoaming(false)
-                .setDestinationUri(Uri.fromFile(partial(context, part.name)))
-            edit.putLong(part.name, manager.enqueue(request))
+                .setDestinationUri(Uri.fromFile(partial(context, model, part.name)))
+            edit.putLong(key(model, part), manager.enqueue(request))
         }
         edit.apply()
     }
 
-    /**
-     * Aktueller Stand, auf dem Hauptthread abzufragen. Stößt nebenbei die Prüfung
-     * an, sobald alles geladen ist, auch wenn Murmel zwischendurch beendet war.
-     */
-    fun poll(context: Context): State {
-        if (isReady(context)) return State.Ready
-        if (verifying) return State.Verifying
-        if (failed) return State.Failed
+    /** Bricht einen laufenden Download ab und entfernt alles, was schon da ist. */
+    fun delete(context: Context, model: SpeechModel) {
+        failed -= model.id
+        val manager = context.getSystemService(DownloadManager::class.java)
+        val edit = prefs(context).edit()
+        for (part in model.parts) {
+            forget(context, model, part, manager)
+            edit.remove(key(model, part))
+        }
+        edit.apply()
+        directory(context, model).deleteRecursively()
+    }
 
-        val missing = parts.filter { file(context, it.name).length() != it.size }
-        val ids = missing.map { prefs(context).getLong(it.name, -1) }
+    private fun forget(context: Context, model: SpeechModel, part: SpeechModel.Part, manager: DownloadManager) {
+        prefs(context).getLong(key(model, part), -1).takeIf { it >= 0 }?.let { manager.remove(it) }
+        partial(context, model, part.name).delete()
+    }
+
+    /**
+     * Aktueller Stand. Stößt nebenbei die Prüfung an, sobald alles geladen ist,
+     * auch wenn Murmel zwischendurch beendet war.
+     */
+    fun poll(context: Context, model: SpeechModel): State {
+        if (model.id in verifying) return State.Verifying
+        val missing = missing(context, model)
+        if (missing.isEmpty()) return State.Ready
+        if (model.id in failed) return State.Failed
+
+        val ids = missing.map { prefs(context).getLong(key(model, it), -1) }
         if (ids.any { it < 0 }) return State.Missing
 
         var bytes = 0L
@@ -109,25 +126,26 @@ object ModelStore {
         // In der Download-App abgebrochen: Der Eintrag ist dann einfach weg.
         if (seen < missing.size) return State.Missing
         if (finished == missing.size) {
-            verify(context.applicationContext, missing)
+            verify(context.applicationContext, model, missing)
             return State.Verifying
         }
         if (waiting) return State.WaitingForNetwork
         return State.Downloading(bytes.toFloat() / missing.sumOf { it.size })
     }
 
-    private fun verify(context: Context, missing: List<Part>) {
-        verifying = true
+    private fun verify(context: Context, model: SpeechModel, missing: List<SpeechModel.Part>) {
+        verifying += model.id
         thread(name = "murmel-verify") {
             val ok = runCatching {
                 missing.all { part ->
-                    val partial = partial(context, part.name)
-                    sha256(partial) == part.sha256 && partial.renameTo(file(context, part.name))
+                    val partial = partial(context, model, part.name)
+                    sha256(partial) == part.sha256 &&
+                        partial.renameTo(file(context, model, part.name))
                 }
             }.onFailure { Log.e("Murmel", "Prüfung fehlgeschlagen", it) }.getOrDefault(false)
             main.post {
-                verifying = false
-                failed = !ok
+                verifying -= model.id
+                if (!ok) failed += model.id
             }
         }
     }
@@ -144,6 +162,8 @@ object ModelStore {
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
+
+    private fun key(model: SpeechModel, part: SpeechModel.Part) = "${model.id}/${part.name}"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences("downloads", Context.MODE_PRIVATE)

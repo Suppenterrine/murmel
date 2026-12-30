@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 // Eine Quelle für die Version: das Cargo-Manifest der Desktop-App.
@@ -15,7 +16,7 @@ fun versionCodeOf(semver: String): Int {
 
 android {
     namespace = "com.suppenterrine.murmel"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.suppenterrine.murmel"
@@ -42,6 +43,11 @@ android {
         }
     }
 
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
     packaging {
         // Nur die JNI-Brücke wird benutzt, nicht die C/C++-Schnittstellen.
         jniLibs.excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so")
@@ -50,6 +56,9 @@ android {
 
 dependencies {
     implementation("k2fsa:sherpa-onnx:2.0.4@aar")
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.12.4")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")

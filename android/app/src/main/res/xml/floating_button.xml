@@ -5,5 +5,5 @@
     android:accessibilityFlags="flagInputMethodEditor"
     android:canRetrieveWindowContent="false"
     android:description="@string/floating_button_description"
-    android:settingsActivity="com.suppenterrine.murmel.SetupActivity"
+    android:settingsActivity="com.suppenterrine.murmel.MainActivity"
     android:summary="@string/floating_button_summary" />

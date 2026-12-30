@@ -8,7 +8,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -53,6 +55,19 @@ class FloatingButton : AccessibilityService() {
     /** Fertiger Text, dessen Feld verschwunden ist. Wartet auf ein Antippen. */
     private var held: String? = null
 
+    /** Nur beim Live-Mitschreiben: das Feld, in das gerade geschrieben wird. */
+    private var live: LiveText? = null
+    private var liveField: Field? = null
+
+    private var settings = Settings()
+
+    // Als Feld, weil SharedPreferences Zuhörer nur schwach festhält.
+    private val settingsChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        settings = Settings.load(this)
+        hide.run()
+        render()
+    }
+
     private var root: View? = null
     private val position = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -75,11 +90,14 @@ class FloatingButton : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
+        settings = Settings.load(this)
+        Settings.prefs(this).registerOnSharedPreferenceChangeListener(settingsChanged)
         registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
     }
 
     override fun onDestroy() {
         dictation?.cancel()
+        Settings.prefs(this).unregisterOnSharedPreferenceChangeListener(settingsChanged)
         main.removeCallbacksAndMessages(null)
         hide.run()
         runCatching { unregisterReceiver(screenOff) }
@@ -120,7 +138,7 @@ class FloatingButton : AccessibilityService() {
                     waiting != null -> if (insert(waiting)) held = null else toast(R.string.held_button)
                     isSetUp() -> start()
                     else -> startActivity(
-                        Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
                 render()
@@ -131,7 +149,9 @@ class FloatingButton : AccessibilityService() {
     private fun start() {
         phase = Phase.RECORDING
         SpeechEngine.warmUp(this)
-        dictation = Dictation(applicationContext, ::showLevel, ::onDone).also { it.start() }
+        live = LiveText().takeIf { settings.live && ModelStore.active(this)?.live == true }
+        liveField = field
+        dictation = Dictation(applicationContext, ::showLevel, ::onPartial, ::onDone).also { it.start() }
     }
 
     private fun stop() {
@@ -144,17 +164,32 @@ class FloatingButton : AccessibilityService() {
     private fun discard() {
         dictation?.cancel()
         dictation = null
+        live?.let { if (field == liveField) replace(it.written, "") }
+        live = null
         held = null
         phase = Phase.IDLE
         render()
     }
 
+    /** Beim Verlassen des Feldes schreibt Murmel nicht weiter mit; der Rest folgt am Ende. */
+    private fun onPartial(text: String) {
+        val live = live ?: return
+        if (field == null || field != liveField) return
+        val first = live.written.isEmpty()
+        val edit = live.advance(text)
+        if (edit.insert.isEmpty()) return
+        if (first) insert(edit.insert) else connection()?.commitText(edit.insert, 1, null)
+    }
+
     private fun onDone(result: Result<String>) {
+        val live = live
+        this.live = null
         dictation = null
         phase = Phase.IDLE
         result.onSuccess { text ->
             when {
                 text.isEmpty() -> toast(R.string.nothing_heard)
+                live != null && live.written.isNotEmpty() -> finishLive(live, text)
                 // Inzwischen ein anderes Feld: nicht in den falschen Chat schreiben.
                 target == null || target != field || !insert(text) -> {
                     held = text
@@ -170,16 +205,41 @@ class FloatingButton : AccessibilityService() {
         render()
     }
 
+    private fun finishLive(live: LiveText, text: String) {
+        val before = live.written
+        val edit = live.finish(text)
+        if (field != null && field == liveField) {
+            replace(before.takeLast(edit.delete), edit.insert)
+        } else if (edit.insert.isNotBlank()) {
+            // Der Anfang steht schon im alten Feld, es fehlt nur der Rest.
+            held = edit.insert.trim()
+            toast(R.string.held_button)
+        }
+    }
+
+    /** Ersetzt [old] direkt vor dem Cursor, aber nur, wenn es dort wirklich noch steht. */
+    private fun replace(old: String, new: String) {
+        val connection = connection() ?: return
+        if (old.isNotEmpty()) {
+            val before = connection.getSurroundingText(old.length, 0, 0)
+                ?.let { it.text.subSequence(0, it.selectionStart.coerceIn(0, it.text.length)) }
+            if (before == null || !before.endsWith(old)) return
+            connection.deleteSurroundingText(old.length, 0)
+        }
+        if (new.isNotEmpty()) connection.commitText(new, 1, null)
+    }
+
+    private fun connection() = if (field == null) null else inputMethod?.currentInputConnection
+
     private fun insert(text: String): Boolean {
-        if (field == null) return false
-        val connection = inputMethod?.currentInputConnection ?: return false
+        val connection = connection() ?: return false
         val before = connection.getSurroundingText(1, 0, 0)
             ?.let { it.text.subSequence(0, it.selectionStart.coerceIn(0, it.text.length)) }
         connection.commitText(spacedAfter(before, text), 1, null)
         return true
     }
 
-    private fun isSetUp() = ModelStore.isReady(this) &&
+    private fun isSetUp() = ModelStore.active(this) != null &&
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun toast(message: Int) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
@@ -201,8 +261,10 @@ class FloatingButton : AccessibilityService() {
         val view = root ?: attach()
         val recording = phase == Phase.RECORDING
         view.keepScreenOn = recording
+        val accent = ColorStateList.valueOf(settings.accent.color(this))
         view.findViewById<ImageButton>(R.id.floating_mic).apply {
-            isActivated = recording || held != null
+            backgroundTintList =
+                accent.takeIf { recording || held != null || settings.colorfulButton }
             alpha = if (phase == Phase.TRANSCRIBING) 0.5f else 1f
             setImageResource(
                 when {
@@ -221,7 +283,7 @@ class FloatingButton : AccessibilityService() {
             )
         }
         view.findViewById<View>(R.id.floating_level).apply {
-            isActivated = true
+            backgroundTintList = accent
             visibility = if (recording) View.VISIBLE else View.INVISIBLE
         }
         view.findViewById<View>(R.id.floating_cancel).visibility =
@@ -235,10 +297,18 @@ class FloatingButton : AccessibilityService() {
         val view = LayoutInflater.from(themed).inflate(R.layout.floating_button, null)
         val button = view.findViewById<View>(R.id.floating_mic)
         button.setOnClickListener {
-            it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            if (settings.vibrate) it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             onTap()
         }
         makeDraggable(button)
+        val size = (settings.buttonSize.dp * resources.displayMetrics.density).toInt()
+        for (part in listOf(button, view.findViewById(R.id.floating_level))) {
+            part.layoutParams = part.layoutParams.apply { width = size; height = size }
+        }
+        (button.parent as View).let {
+            it.layoutParams = it.layoutParams.apply { width = size * 4 / 3; height = size * 4 / 3 }
+        }
+        button.setPadding(size / 5, size / 5, size / 5, size / 5)
         view.findViewById<View>(R.id.floating_cancel).setOnClickListener { discard() }
         view.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val screen = windows.currentWindowMetrics.bounds

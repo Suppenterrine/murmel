@@ -50,6 +50,9 @@ nicht mit umbenannt werden:
 - **Parakeet** (NVIDIA NeMo) — CPU-optimiertes STT-Modell
 - **sherpa-onnx** (k2-fsa, Apache 2.0) und **ONNX Runtime** (Microsoft, MIT) —
   Inferenz im Android-Client
+- **Nemotron 3.5 ASR** (NVIDIA, OpenMDW 1.1) und **Canary 180M Flash** (NVIDIA,
+  CC BY 4.0) — Sprachmodelle im Android-Client
+- **Fraunces** (OFL 1.1) — Schrift, im Android-Client als TTF beigelegt
 - **Tauri** — Application-Framework
 
 Die jeweiligen Lizenzen gelten unverändert fort.

@@ -6,4 +6,5 @@
     <color name="text_dim">#A39E93</color>
     <color name="accent">#D4705A</color>
     <color name="on_text">#141410</color>
+    <color name="error">#EF8A7A</color>
 </resources>

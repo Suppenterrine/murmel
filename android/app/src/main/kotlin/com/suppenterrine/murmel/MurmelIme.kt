@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
@@ -82,7 +83,7 @@ class MurmelIme : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        if (ModelStore.isReady(this)) SpeechEngine.warmUp(this)
+        SpeechEngine.warmUp(this)
         render()
     }
 
@@ -105,7 +106,7 @@ class MurmelIme : InputMethodService() {
             Phase.TRANSCRIBING -> Unit
             Phase.IDLE -> when {
                 !isSetUp() -> startActivity(
-                    Intent(this, SetupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
                 !isPasswordField() -> start()
             }
@@ -118,7 +119,7 @@ class MurmelIme : InputMethodService() {
         startedAt = SystemClock.elapsedRealtime()
         dictationSession = fieldSession
         SpeechEngine.warmUp(this)
-        dictation = Dictation(applicationContext, ::showLevel, ::onDone).also { it.start() }
+        dictation = Dictation(applicationContext, ::showLevel, onDone = ::onDone).also { it.start() }
         render()
     }
 
@@ -170,7 +171,7 @@ class MurmelIme : InputMethodService() {
         }
     }
 
-    private fun isSetUp() = ModelStore.isReady(this) &&
+    private fun isSetUp() = ModelStore.active(this) != null &&
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun isPasswordField() = isPasswordField(currentInputEditorInfo?.inputType ?: 0)
@@ -186,9 +187,11 @@ class MurmelIme : InputMethodService() {
     private fun render() {
         val view = root ?: return
         val recording = phase == Phase.RECORDING
+        val accent = ColorStateList.valueOf(Settings.load(this).accent.color(this))
         view.keepScreenOn = phase != Phase.IDLE
         view.findViewById<ImageButton>(R.id.mic).apply {
             isActivated = recording
+            backgroundTintList = accent.takeIf { recording }
             isEnabled = phase != Phase.TRANSCRIBING
             alpha = if (isEnabled) 1f else 0.4f
             setImageResource(if (recording) R.drawable.ic_stop else R.drawable.ic_mic)
@@ -196,7 +199,7 @@ class MurmelIme : InputMethodService() {
                 getString(if (recording) R.string.stop_dictation else R.string.start_dictation)
         }
         view.findViewById<View>(R.id.level).apply {
-            isActivated = true
+            backgroundTintList = accent
             visibility = if (recording) View.VISIBLE else View.INVISIBLE
         }
         view.findViewById<View>(R.id.cancel).visibility =

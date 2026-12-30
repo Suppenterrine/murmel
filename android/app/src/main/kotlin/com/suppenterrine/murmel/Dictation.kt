@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import java.util.concurrent.Future
 import kotlin.concurrent.thread
 import kotlin.math.sqrt
 
@@ -15,6 +14,7 @@ import kotlin.math.sqrt
 class Dictation(
     private val context: Context,
     private val onLevel: (Float) -> Unit,
+    private val onPartial: (String) -> Unit = {},
     private val onDone: (Result<String>) -> Unit,
 ) {
     class MicrophoneException(cause: Throwable?) : Exception(cause)
@@ -39,43 +39,48 @@ class Dictation(
     }
 
     private fun run() {
-        val parts = mutableListOf<Future<String>>()
+        var transcription: Transcription? = null
         val result = runCatching {
-            record(parts)
-            joinSegments(parts.map { it.get() })
+            val running = SpeechEngine.start(context) { text ->
+                main.post { if (!cancelled) onPartial(text) }
+            }
+            transcription = running
+            record(running)
+            if (cancelled) "" else running.finish()
         }
         result.exceptionOrNull()?.let { Log.e("Murmel", "Diktat fehlgeschlagen", it) }
-        if (cancelled) parts.forEach { it.cancel(false) }
+        if (cancelled || result.isFailure) transcription?.cancel()
         main.post { if (!cancelled) onDone(result) }
     }
 
-    private fun record(parts: MutableList<Future<String>>) {
-        val segmenter = Segmenter()
+    private fun record(transcription: Transcription) {
         val chunk = ShortArray(SAMPLE_RATE / 20)
-        var source: AudioSource? = null
         var heard = false
+        val source = try {
+            AudioSource.create()
+        } catch (e: Exception) {
+            throw MicrophoneException(e)
+        }
         try {
-            source = AudioSource.create().also { it.start() }
+            try {
+                source.start()
+            } catch (e: Exception) {
+                throw MicrophoneException(e)
+            }
             while (recording) {
                 val n = source.read(chunk)
                 // Bricht das Mikrofon mitten im Diktat weg, zählt das bisher Gesagte.
                 if (n <= 0) break
                 heard = true
                 val samples = FloatArray(n) { chunk[it] / 32768f }
-                segmenter.add(samples).forEach { parts += SpeechEngine.transcribe(context, it) }
+                transcription.add(samples)
                 val level = rms(samples)
                 main.post { if (recording) onLevel(level) }
             }
-        } catch (e: Exception) {
-            throw MicrophoneException(e)
         } finally {
-            source?.close()
+            source.close()
         }
-        if (cancelled) return
         if (!heard && recording) throw MicrophoneException(null)
-        val rest = segmenter.flush()
-        // Ein versehentlicher Doppeltipp ist kein Diktat.
-        if (rest.size >= SAMPLE_RATE / 4) parts += SpeechEngine.transcribe(context, rest)
     }
 
     private fun rms(samples: FloatArray): Float {

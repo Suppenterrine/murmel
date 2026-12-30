@@ -49,7 +49,7 @@ class DictationFlowTest {
     }
 
     private fun key(id: String) = find(By.res(context.packageName, id))
-    private fun field() = key("try_field")
+    private fun field() = find(By.res("try_field"))
     private fun fieldText() = field().text.orEmpty().takeIf { it != context.getString(R.string.try_here) }.orEmpty()
 
     private fun waitForIdle(timeout: Long = 60_000) {
@@ -61,7 +61,7 @@ class DictationFlowTest {
 
     @Before
     fun openKeyboard() {
-        assumeTrue("Modell fehlt", ModelStore.isReady(context))
+        assumeTrue("Modell fehlt", ModelStore.active(context) != null)
         // Die Laufzeitanzeige ändert sich ständig; auf völlige Ruhe zu warten lohnt nicht.
         Configurator.getInstance().waitForIdleTimeout = 500
         previousIme = shell("settings get secure default_input_method")
@@ -69,7 +69,7 @@ class DictationFlowTest {
         shell("ime enable $ime")
         shell("ime set $ime")
         context.startActivity(
-            Intent(context, SetupActivity::class.java)
+            Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
         field().click()

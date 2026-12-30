@@ -8,4 +8,5 @@
     <color name="accent">#C45C4A</color>
     <color name="on_text">#F0EDE6</color>
     <color name="icon_background">#1A1915</color>
+    <color name="error">#96231B</color>
 </resources>

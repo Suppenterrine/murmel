@@ -675,7 +675,8 @@ es genau einmal.
 - [x] IME-Prototyp mit Mikrofontaste ([`android/`](android/README.md)) — vorerst mit
       sherpa-onnx und Parakeet V3 statt mit dem Rust-Kern
 - [x] Schwebender Knopf über anderen Apps
-- [ ] Startseite, Modellauswahl, Einstellungen und Farben
+- [x] Startseite, Modellauswahl, Einstellungen und Farben
+- [x] Live-Mitschreiben mit Nemotron 3.5
 - [ ] Kleines On-Device-Modell (Moonshine/Whisper Tiny)
 
 ### Irgendwann, vielleicht
